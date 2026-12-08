@@ -60,7 +60,8 @@ function matchesAnyToken(providedToken: string | null, expectedTokens: string[])
 export function isProcessorAuthorized(req: NextRequest): boolean {
   const configuredTokens = getConfiguredTokens();
   if (configuredTokens.length === 0) {
-    return true;
+    // Fail closed: without a configured token, anyone could trigger sends.
+    return false;
   }
 
   const providedToken = getProvidedToken(req);

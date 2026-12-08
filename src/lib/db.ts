@@ -2179,6 +2179,8 @@ export interface SendJobPayload {
   baseUrl: string;
   billingBypass: boolean;
   includeFooter?: boolean;
+  // "low" jobs (bulk sends) are processed after every other queued job.
+  priority?: "low";
 }
 
 export interface SendJobProgress {
@@ -2303,6 +2305,7 @@ function normalizeSendJobPayload(value: unknown): SendJobPayload {
     websiteUrl,
     baseUrl,
     billingBypass,
+    includeFooter: payload.includeFooter !== false,
   };
 }
 
@@ -2396,6 +2399,8 @@ export async function createSendJob(params: {
     websiteUrl: params.payload.websiteUrl,
     baseUrl: params.payload.baseUrl,
     billingBypass: params.payload.billingBypass,
+    includeFooter: params.payload.includeFooter,
+    ...(params.payload.priority === "low" ? { priority: "low" } : {}),
   };
 
   const { error } = await db.from("send_jobs").insert({
@@ -2595,6 +2600,8 @@ export async function getQueuedOrRunningSendJobs(
       "id, workspace_id, user_id, status, total, sent, failed, dry_run, payload, rate_limit, batch_size, send_concurrency, error_message, created_at, scheduled_for, started_at, completed_at, heartbeat_at, updated_at"
     )
     .in("status", ["queued", "running"])
+    // Normal jobs (no priority) first, then "low" bulk jobs; oldest first within each.
+    .order("payload->>priority", { ascending: true, nullsFirst: true })
     .order("created_at", { ascending: true })
     .limit(limit);
   assertNoError(error, "Failed to load send jobs");
