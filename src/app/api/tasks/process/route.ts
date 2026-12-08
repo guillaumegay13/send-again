@@ -5,8 +5,8 @@ import {
 } from "@/lib/background-process-route";
 
 export const dynamic = "force-dynamic";
-// Room for the 45 s drain budget in background-process-route.
-export const maxDuration = 60;
+// The drain stops starting passes after 45 s; leave room for a final long pass.
+export const maxDuration = 300;
 
 export async function GET(req: NextRequest) {
   return handleBackgroundProcessGet(req);

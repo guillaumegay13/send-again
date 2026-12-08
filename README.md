@@ -164,7 +164,7 @@ To receive delivery/open/click/bounce/complaint events:
 - Set `CRON_SECRET` for Vercel Cron auth
 - Set `SEND_JOB_PROCESSOR_TOKEN` and pass it via `x-send-job-token` or `Authorization: Bearer ...` for external workers
 - `POST` processor endpoints reject every call when neither `CRON_SECRET` nor `SEND_JOB_PROCESSOR_TOKEN` is set
-- Each processor call keeps draining jobs for up to 45 s, so one cron tick can clear a backlog
+- `/api/tasks/process` (and its `/api/campaigns/process` alias) keeps draining for up to 45 s per call, so one cron tick can clear a backlog; `/api/send/process` still runs a single pass
 - Pass `"priority": "low"` to `POST /api/send` for bulk sends; they are processed after all other queued jobs
 - Keep the inline fallback enabled unless you have a reliable external worker
 - `POST /api/send` also accepts an optional `sendAt` ISO timestamp for first-class scheduled sends

@@ -580,6 +580,12 @@ export const openapiSpec = {
                   rateLimit: { type: "integer" },
                   footerHtml: { type: "string" },
                   websiteUrl: { type: "string", format: "uri" },
+                  includeFooter: { type: "boolean", default: true },
+                  priority: {
+                    type: "string",
+                    enum: ["low"],
+                    description: "Bulk sends: processed after all other queued jobs",
+                  },
                 },
               },
             },

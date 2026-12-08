@@ -2305,6 +2305,7 @@ function normalizeSendJobPayload(value: unknown): SendJobPayload {
     websiteUrl,
     baseUrl,
     billingBypass,
+    includeFooter: payload.includeFooter !== false,
   };
 }
 
@@ -2398,6 +2399,7 @@ export async function createSendJob(params: {
     websiteUrl: params.payload.websiteUrl,
     baseUrl: params.payload.baseUrl,
     billingBypass: params.payload.billingBypass,
+    includeFooter: params.payload.includeFooter,
     ...(params.payload.priority === "low" ? { priority: "low" } : {}),
   };
 
