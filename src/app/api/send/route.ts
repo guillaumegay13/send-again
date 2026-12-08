@@ -33,6 +33,7 @@ interface SendBody {
   websiteUrl: string;
   sendAt: string | null;
   includeFooter: boolean;
+  priority?: "low";
 }
 
 type RecipientMode =
@@ -129,6 +130,7 @@ function normalizeSendRequestBody(raw: unknown): SendBody {
   const recipientMode = normalizeRecipientMode(body.recipientMode);
   const dryRun = typeof body.dryRun === "boolean" ? body.dryRun : false;
   const includeFooter = typeof body.includeFooter === "boolean" ? body.includeFooter : true;
+  const priority = body.priority === "low" ? ("low" as const) : undefined;
   const to = Array.isArray(body.to)
     ? (body.to.filter((value): value is string => typeof value === "string") as string[])
     : [];
@@ -148,6 +150,7 @@ function normalizeSendRequestBody(raw: unknown): SendBody {
     websiteUrl,
     sendAt,
     includeFooter,
+    priority,
   };
 }
 
@@ -320,6 +323,7 @@ export async function POST(req: NextRequest) {
       baseUrl,
       billingBypass,
       includeFooter,
+      priority: body.priority,
     };
 
     if (body.dryRun) {

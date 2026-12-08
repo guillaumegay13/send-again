@@ -1,12 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
-import { processBackgroundWork } from "@/lib/background-processors";
+import {
+  didBackgroundWork,
+  processBackgroundWork,
+  type BackgroundProcessSummary,
+} from "@/lib/background-processors";
 import {
   isProcessorAuthorized,
   isVercelCronAuthorized,
 } from "@/lib/processor-auth";
 
+// Each processing pass claims one job, so a single pass per cron tick drains
+// at most one job a minute. Keep running passes until the queue is empty or
+// the time budget is spent (stays under the route's maxDuration).
+const DRAIN_BUDGET_MS = 45_000;
+
+async function drainWithinBudget(): Promise<BackgroundProcessSummary> {
+  const deadline = Date.now() + DRAIN_BUDGET_MS;
+  let summary = await processBackgroundWork();
+  while (summary.ok && didBackgroundWork(summary) && Date.now() < deadline) {
+    summary = await processBackgroundWork();
+  }
+  return summary;
+}
+
 async function buildProcessResponse() {
-  const summary = await processBackgroundWork();
+  const summary = await drainWithinBudget();
 
   return NextResponse.json(
     {

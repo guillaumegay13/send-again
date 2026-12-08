@@ -163,6 +163,9 @@ To receive delivery/open/click/bounce/complaint events:
 - `GET/POST /api/campaigns/process` remains available as a compatibility alias
 - Set `CRON_SECRET` for Vercel Cron auth
 - Set `SEND_JOB_PROCESSOR_TOKEN` and pass it via `x-send-job-token` or `Authorization: Bearer ...` for external workers
+- `POST` processor endpoints reject every call when neither `CRON_SECRET` nor `SEND_JOB_PROCESSOR_TOKEN` is set
+- Each processor call keeps draining jobs for up to 45 s, so one cron tick can clear a backlog
+- Pass `"priority": "low"` to `POST /api/send` for bulk sends; they are processed after all other queued jobs
 - Keep the inline fallback enabled unless you have a reliable external worker
 - `POST /api/send` also accepts an optional `sendAt` ISO timestamp for first-class scheduled sends
 
@@ -198,7 +201,7 @@ To receive delivery/open/click/bounce/complaint events:
 | `SEND_JOB_STALE_RECIPIENT_MS` | No | `180000` | Retry stale recipients after this delay |
 | `SCHEDULED_TASK_BATCH_SIZE` | No | `25` | Max scheduled tasks claimed per worker invocation |
 | `SCHEDULED_TASK_STALE_MS` | No | `180000` | Reclaim stale running scheduled tasks after this delay |
-| `CRON_SECRET` | No | — | Shared secret used by Vercel Cron via `Authorization: Bearer ...` for `GET /api/tasks/process` |
+| `CRON_SECRET` | Yes on Vercel | — | Shared secret used by Vercel Cron (without it the cron gets 401) via `Authorization: Bearer ...` for `GET /api/tasks/process` |
 | `SEND_JOB_PROCESSOR_TOKEN` | No | — | Shared secret for manual/background `POST` calls to the processor endpoints |
 | `SEND_JOB_AFTER_MAX_ITERATIONS` | No | `20` | Max processing loops via `after()` |
 | `SEND_JOB_STATUS_INLINE_PROCESS` | No | `true` | Let status endpoint process jobs inline |
